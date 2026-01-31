@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Juego Frio Caliente</title>
+</head>
+<body id="cuerpo">
+    <div id="container">
+        <h1>ADIVINA EL NUMERO</h1>
+        <div id="timmer">30</div>
+        
+        <div id="ingreso">
+            <input type="number" id="input" min="1" max="100" placeholder="Escribe un numero del 1 al 100">
+            <button id="btn">ADIVINAR</button>
+        </div>
+
+        <div id="feedback"></div>
+        <div id="history">Intentos previos: Ninguno</div>
+    </div>
+
+<script>
+//DOM
+const numeroSecreto = Math.floor(Math.random() * 100) + 1;
+let tiempoRestante = 30;
+let intentosFallidos = [];
+let juegoTerminado = false;
+
+// Referencias DOM
+const btn = document.getElementById("btn");
+const input = document.getElementById("input");
+const timmerDisplay = document.getElementById("timmer");
+const feedback = document.getElementById("feedback");
+const container = document.getElementById("container");
+const historyDisplay = document.getElementById("history");
+
+// Cronometro
+let contador = setInterval(() => {
+    if (juegoTerminado) {
+        clearInterval(contador);
+        return;
+    }
+    
+    tiempoRestante--;
+    timmerDisplay.textContent = tiempoRestante;
+
+    if (tiempoRestante <= 0) {
+        finalizarJuego("TIEMPO AGOTADO. EL NUMERO ERA " + numeroSecreto, 'red');
+    }else if (tiempoRestante <= 5) {
+        timmerDisplay.style.color = 'var(--neon-red)';
+    }else if (tiempoRestante <= 15) {
+        timmerDisplay.style.color = 'var(--neon-yellow)';
+    }
+}, 1000);
+
+// Logica intentos
+function procesarIntento() {
+    if (juegoTerminado) return;
+
+    let guess = parseInt(input.value);
+
+    if (isNaN(guess) || guess < 1 || guess > 100) {
+        feedback.textContent = "ERROR: INGRESA NUMERO DEL 1 AL 100";
+        return;
+    }
+
+    let distancia = Math.abs(guess - numeroSecreto);
+
+    if (distancia === 0) {
+        finalizarJuego("VICTORIA: HAS GANADO, EL NUMERO ES"  + numeroSecreto, 'var(--neon-green)', true);
+    } else {
+        //intentos fallidos
+        intentosFallidos.push(guess);
+        actualizarHistorial();
+
+        //logica colores
+        if (distancia <= 5) {
+            aplicarEstilo("CALIENTE", 'var(--neon-red');
+        } else if (distancia <= 15) {
+            aplicarEstilo("TIBIO", 'var(--neon-yellow)');
+        } else {
+            aplicarEstilo("FRIO", 'var(--neon-blue)');
+        }
+    }
+
+    input.value = ""; 
+    input.focus(); 
+}
+
+//feedback interfaz
+function aplicarEstilo(mensaje, color) {
+    feedback.textContent = mensaje;
+    container.style.border = "5px solid " + color;
+    container.style.boxShadow = "0 0 40px " + color;
+    feedback.style.color = color;
+}
+
+//Historial intentos
+function actualizarHistorial() {
+    historyDisplay.textContent = "HISTORIAL: " + intentosFallidos.join(" - ");
+}
+
+
+function finalizarJuego(mensaje, color, victoria = false) {
+    juegoTerminado = true;
+    clearInterval(contador);
+    aplicarEstilo(mensaje, color);
+    input.disabled = true;
+    btn.disabled = true;
+    if(!victoria) timmerDisplay.textContent = "00";
+}
+
+
+btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    procesarIntento();
+});
+
+input.addEventListener('keydown', (e) => { 
+    if (e.key === 'Enter') {
+        e.preventDefault(); 
+        procesarIntento();
+    }
+});
+</script>
+
+<style>
+    *{
+        box-sizing: border-box;
+
+    }
+:root {
+    --neon-red: #ff073a;
+    --neon-green: #39ff14;
+    --neon-blue: #00ffff;
+    --neon-yellow: #ffff33;
+    --current-color: var(--neon-blue);
+}
+
+body {
+    background-color: #000;
+    color: var(--current-color);
+    font-family: 'Roboto', sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 20px;
+    font-size: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+
+}
+
+#container {
+    border: 5px solid var(--current-color);
+    padding: 20px;
+    border-radius: 10px;
+    display: inline-block;
+    min-width: 300px;
+    transition: border-color 0.8s;
+    position: relative;
+}
+
+#ingreso {
+    display: flex;
+    margin:  10px auto;   
+    flex-direction: column;
+    width: 13vw;
+    gap: 10px;
+}
+
+#input{
+    height: 35px;
+    border-radius: 8%;
+    text-align: center;
+      
+}
+
+#btn{
+    background-color: var(--current-color);
+    border: none;
+    color: black;
+    padding: 10px;
+    font-size: 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 10px;
+}
+
+#history{
+    margin: 40px;
+    font-size: 20px;
+}
+
+#timmer{
+    width: 80px;
+    height: 80px;
+    margin: 50px auto;
+    border: 0px solid var(--current-color);
+    border-radius: 50%;
+    box-shadow: 0px 0px 30px var(--current-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+</style>
+</body>
+</html>
